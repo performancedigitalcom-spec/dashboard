@@ -29,7 +29,7 @@ def decrypt_all(data_dir, out_dir, key):
     aes = AESGCM(key)
     for fn in glob.glob(os.path.join(data_dir, '*.enc')):
         name = os.path.basename(fn)[:-4]
-        if name == 'check':
+        if name == 'check' or name.startswith('lim_'):  # lim_ = no-investment copy, other key
             continue
         raw = open(fn, 'rb').read()
         obj = json.loads(gzip.decompress(aes.decrypt(raw[:12], raw[12:], None)))
