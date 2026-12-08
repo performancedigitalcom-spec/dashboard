@@ -121,15 +121,20 @@
     if (r.status === 403 || r.status === 401) { var e = new Error('NOT_ALLOWED'); e.code = 'NOT_ALLOWED'; throw e; }
     if (!r.ok) throw new Error('KEY_UNAVAILABLE');
     var j = await r.json();
-    return rawKey(b64(j.fields.k.stringValue));
+    var kv = j.fields && j.fields.k && String(j.fields.k.stringValue || '').replace(/[\s"']/g, '');
+    try {
+      var bytes = b64(kv);
+      if (bytes.length !== 32) throw new Error('len');
+      return await rawKey(bytes);
+    } catch (e) { var e2 = new Error('BAD_KEY'); e2.code = 'BAD_KEY'; throw e2; }
   }
   var MSG = {
     EMAIL_NOT_FOUND: 'That email and password don’t match.', INVALID_PASSWORD: 'That email and password don’t match.', INVALID_LOGIN_CREDENTIALS: 'That email and password don’t match.',
     USER_DISABLED: 'This login has been turned off. Ask Paulo for access.', NOT_ALLOWED: 'This email doesn’t have access to the dashboard yet. Ask Paulo.',
     TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes or reset your password.', WEAK_PASSWORD: 'Use at least 8 characters.',
-    CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Please sign in again, then change your password.', INVALID_EMAIL: 'Enter a valid email address.',
+    BAD_KEY: 'This login is set up, but its access key in Firebase isn’t valid. Ask Paulo to check it.', KEY_UNAVAILABLE: 'Couldn’t fetch the access key. Try again in a minute.', CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Please sign in again, then change your password.', INVALID_EMAIL: 'Enter a valid email address.',
   };
-  var say = function (e) { var c = (e && (e.code || e.message) || '').split(' ')[0].replace(/ :.*/, ''); return MSG[c] || MSG[(c.split(':')[0] || '').trim()] || 'Something went wrong. Try again.'; };
+  var say = function (e) { var c = String((e && (typeof e.code === 'string' ? e.code : e.message)) || '').split(' ')[0].replace(/ :.*/, ''); return MSG[c] || MSG[(c.split(':')[0] || '').trim()] || 'Something went wrong. Try again.'; };
 
   // ---------- UI ----------
   function $(id) { return document.getElementById(id); }
