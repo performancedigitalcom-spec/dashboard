@@ -177,6 +177,58 @@ body.pd-accounts .team { display: none !important; }
   .pd-stack > i { display: block; height: 100%; }
   .pd-funnel .pd-row { grid-template-columns: 6.5rem 1fr 5rem 3.5rem; }
 
+  /* ---------- Asana: budgets, tactic filter, targeting (internal) ---------- */
+  .pd-asana { margin-top: 18px; }
+  .pd-bud-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pd-bud-hd h3 { margin: 0 0 2px; }
+  .pd-bud-hd .note { margin: 0; }
+  .pd-bud-month { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--pd-line); border-radius: 999px; padding: 4px; background: var(--color-panel); }
+  .pd-bud-month b { min-width: 9.5rem; text-align: center; font-family: var(--pd-display); font-size: 14px; }
+  .pd-bud-month button { font: inherit; width: 30px; height: 30px; border-radius: 50%; border: 0; background: #EEF4FA; color: var(--pd-blue); font-size: 18px; line-height: 1; cursor: pointer; }
+  .pd-bud-month button:disabled { opacity: .35; cursor: default; }
+  .pd-bud-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .pd-bud-chips button { font: inherit; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 7px 8px 7px 14px; border-radius: 999px; border: 1px solid var(--pd-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+  .pd-bud-chips button em { font-style: normal; font-size: 12px; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: #EEF1F5; color: var(--color-fg-muted); text-align: center; }
+  .pd-bud-chips button[aria-pressed="true"] { background: var(--pd-blue); border-color: var(--pd-blue); color: #fff; }
+  .pd-bud-chips button[aria-pressed="true"] em { background: rgba(255,255,255,.22); color: #fff; }
+  .pd-bud-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 10px; margin-bottom: 16px; }
+  .pd-bud-stat { padding: 12px 14px; border-radius: 12px; background: #F6F9FC; border: 1px solid #EAF0F6; }
+  .pd-bud-stat .lbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); }
+  .pd-bud-stat .val { font-family: var(--pd-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; margin: 4px 0 1px; font-variant-numeric: tabular-nums; }
+  .pd-bud-stat .sub { font-size: 12px; color: var(--color-fg-muted); }
+  .pd-bud-scroll { overflow-x: auto; }
+  .pd-bud-table td { vertical-align: middle; }
+  .pd-linkbtn { font: inherit; font-weight: 700; color: var(--pd-blue); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  .pd-linkbtn:hover { text-decoration: underline; }
+  .pd-bud-note { display: block; color: var(--color-fg-muted); font-size: 11.5px; }
+  .pd-bud-amt { min-width: 9rem; }
+  .pd-bud-amt span { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pd-bud-bar { height: 6px; border-radius: 3px; background: #EEF1F5; margin-top: 5px; }
+  .pd-bud-bar i { display: block; height: 100%; border-radius: 3px; background: var(--pd-blue); }
+  .pd-bud-tacs { display: flex; flex-wrap: wrap; gap: 5px; white-space: normal; }
+  .pd-bud-tac { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 9px; border-radius: 999px; background: #EEF4FA; font-size: 12px; }
+  .pd-bud-tac b { font-weight: 700; color: #134E7C; }
+  .pd-bud-tac span { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .pd-bud-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+  .pd-bud-st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pd-bud-st.on { color: #1E7F4F; } .pd-bud-st.off { color: #B26A00; } .pd-bud-st.up { color: #64748B; }
+  .pd-bud-soon { color: #B26A00; font-weight: 700; }
+  .pd-muted { color: var(--color-fg-muted); }
+  .pd-bud-foot { margin-top: 12px; }
+  .pd-tg { border-left: 4px solid var(--pd-blue); }
+  .pd-tg-tag { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #FFF4E5; color: #8A5300; }
+  .pd-tg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px 22px; margin: 0; }
+  .pd-tg-item dt { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); margin-bottom: 4px; }
+  .pd-tg-item dd { margin: 0; font-size: 14px; line-height: 1.5; }
+  .pd-tg-note { margin: 12px 0 0; font-size: 13px; color: var(--color-fg-muted); }
+  .pd-tg-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .pd-tg-order { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--pd-line); text-decoration: none; color: var(--color-fg); min-width: min(100%, 16rem); flex: 1 1 16rem; max-width: 34rem; }
+  .pd-tg-order:hover { border-color: var(--pd-blue); }
+  .pd-tg-order b { font-size: 13.5px; color: var(--pd-blue); }
+  .pd-tg-order span { font-size: 12.5px; color: var(--color-fg-muted); }
+  .pd-tg-order .pd-tg-bud { color: var(--color-fg); font-weight: 600; }
+  .pd-tg-order small { font-size: 11.5px; color: var(--color-fg-muted); line-height: 1.4; }
+  @media (max-width: 640px) { .pd-bud-month b { min-width: 7.5rem; } .pd-bud-stat .val { font-size: 19px; } }
   /* ---------- TikTok reach, attention, engagement ---------- */
   .pd-tt { --tt-a: #25c2c8; --tt-b: #fe2c55; --tt-ink: var(--pd-c2, #111827); }
   .pd-tt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 12px; margin: 6px 0 22px; }
@@ -438,6 +490,7 @@ body.pd-accounts .team { display: none !important; }
     <div class="pd-controls">
       <label>Client<select id="pd-client" aria-label="Client" data-source="campaigns"></select></label>
       <label>Time frame<select id="pd-period" aria-label="Time frame" data-source="periods"></select></label>
+      <label>Tactic<select id="pd-tactic" aria-label="Tactic" data-source="asana"><option value="">All tactics</option></select></label>
       <label class="pd-check"><input type="checkbox" id="pd-spend"> Show investment</label>
       <div class="pd-export">
         <button class="pd-btn" id="pd-export" type="button" aria-haspopup="true" aria-expanded="false">Export PDF <span aria-hidden="true">▾</span></button>
@@ -449,6 +502,37 @@ body.pd-accounts .team { display: none !important; }
       </div>
     </div>
   </header>
+
+  <section class="pd-section pd-asana" id="asana-sec" hidden>
+    <div class="pd-card pd-bud" id="budget-card" data-source="asana" hidden>
+      <div class="pd-bud-hd">
+        <div>
+          <h3>Clients by monthly budget</h3>
+          <p class="note">From the Asana campaign orders · internal, never included in PDF exports</p>
+        </div>
+        <div class="pd-bud-month"><button type="button" data-m="-1" aria-label="Previous month">‹</button><b>—</b><button type="button" data-m="1" aria-label="Next month">›</button></div>
+      </div>
+      <p class="pd-bud-off pd-muted" hidden>Budgets are hidden while “Show investment” is off.</p>
+      <div class="pd-bud-body">
+        <div class="pd-bud-chips" role="group" aria-label="Minimum monthly budget"></div>
+        <div class="pd-bud-stats"></div>
+        <div class="pd-bud-scroll"><table class="pd-table pd-bud-table"><thead><tr></tr></thead><tbody></tbody></table></div>
+        <p class="pd-bud-empty pd-muted" hidden>No clients match this filter for the selected month.</p>
+        <p class="note pd-bud-foot"></p>
+      </div>
+    </div>
+    <div class="pd-card pd-tg" id="target-card" data-source="asana" hidden>
+      <div class="pd-bud-hd">
+        <div>
+          <h3>Targeting</h3>
+          <p class="note">From the Asana campaign order · internal, never included in PDF exports</p>
+        </div>
+        <span class="pd-tg-tag">Internal</span>
+      </div>
+      <div class="pd-tg-body"></div>
+      <div class="pd-tg-links"></div>
+    </div>
+  </section>
 
   <p class="pd-takeaway dash-skeleton" id="pd-takeaway">—</p>
 
@@ -761,6 +845,7 @@ body.pd-accounts .team { display: none !important; }
 <script src="app/render.js"></script>
 <script src="app/extras.js"></script>
 <script src="app/pdf.js"></script>
+<script src="app/asana.js"></script>
 <script>
 dash.onData(function () { var u = window.PD_UPDATED; if (u) document.getElementById('pd-updated').textContent = 'Data refreshed ' + new Date(u).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); });
 </script>

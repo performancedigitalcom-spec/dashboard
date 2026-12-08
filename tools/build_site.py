@@ -21,6 +21,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
 NAMES = ['campaigns', 'meta_daily', 'google_daily', 'tiktok_daily', 'programmatic_daily', 'ga4_daily', 'monthly', 'ads_monthly', 'meta_pixels']
+OPTIONAL = ['asana']  # written when present in the data folder; left untouched otherwise
 ITER = 210000
 
 TOKENS = """
@@ -96,6 +97,10 @@ def encrypt_all(data_dir, out_dir, key_b64, password=None):
         if n.endswith('_daily'):
             latest = max([latest] + [r['d'] for r in obj if 'd' in r])
         put(n, obj)
+    for n in OPTIONAL:
+        f = os.path.join(data_dir, n + '.json')
+        if os.path.exists(f):
+            put(n, json.load(open(f)))
     put('check', {'ok': True})
     now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     json.dump({'salt': base64.b64encode(salt).decode(), 'iterations': ITER, 'wrapped': wrapped, 'version': now.replace(':', ''), 'updated': now, 'latest': latest},

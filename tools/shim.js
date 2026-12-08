@@ -6,6 +6,7 @@
      only allows the listed emails to read it; the team password unwraps the same key from data/meta.json. */
 (function () {
   var NAMES = ['campaigns', 'meta_daily', 'google_daily', 'tiktok_daily', 'programmatic_daily', 'ga4_daily', 'monthly', 'ads_monthly', 'meta_pixels'];
+  var OPTIONAL = ['asana']; // loaded when present; missing files are not an error
   var calcs = {}, raw = {}, cache = {}, cbs = [], loaded = false, failed = false;
   var params = { client: 'All clients', period: 'last30', spend: true };
   try {
@@ -65,6 +66,12 @@
     if (loaderEl) loaderEl.classList.remove('done');
     var files = await Promise.all(NAMES.map(function (n) { return fetch('data/' + n + '.enc?v=' + m.version, { cache: 'no-cache' }).then(function (r) { return r.arrayBuffer(); }); }));
     for (var i = 0; i < NAMES.length; i++) raw[NAMES[i]] = await openFile(dataKey, files[i]);
+    for (var j = 0; j < OPTIONAL.length; j++) {
+      try {
+        var resp = await fetch('data/' + OPTIONAL[j] + '.enc?v=' + m.version, { cache: 'no-cache' });
+        raw[OPTIONAL[j]] = resp.ok ? await openFile(dataKey, await resp.arrayBuffer()) : null;
+      } catch (e) { raw[OPTIONAL[j]] = null; }
+    }
     loaded = true;
     window.PD_UPDATED = m.updated;
     fire();
