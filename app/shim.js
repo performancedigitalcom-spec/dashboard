@@ -37,6 +37,7 @@
     params: function () { return params; },
     setParams: function (p) {
       Object.assign(params, p);
+      if (window.PD_LIMITED) params.spend = false;
       try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(params))); } catch (e) {}
       fire();
     },
@@ -57,20 +58,27 @@
   }
   var META = null;
   async function meta() { return META || (META = await (await fetch('data/meta.json', { cache: 'no-cache' })).json()); }
+  var LIMITED = false; // set when the signed-in account only has the "no investment" key
   async function loadWith(dataKey) {
     var m = await meta();
-    var check = await fetch('data/check.enc?v=' + m.version, { cache: 'no-cache' });
+    var pre = LIMITED ? 'lim_' : '';
+    var check = await fetch('data/' + pre + 'check.enc?v=' + m.version, { cache: 'no-cache' });
     await openFile(dataKey, await check.arrayBuffer()); // throws if the key is wrong
     hide('pd-gate');
     var loaderEl = document.getElementById('pd-loader');
     if (loaderEl) loaderEl.classList.remove('done');
-    var files = await Promise.all(NAMES.map(function (n) { return fetch('data/' + n + '.enc?v=' + m.version, { cache: 'no-cache' }).then(function (r) { return r.arrayBuffer(); }); }));
+    var files = await Promise.all(NAMES.map(function (n) { return fetch('data/' + pre + n + '.enc?v=' + m.version, { cache: 'no-cache' }).then(function (r) { return r.arrayBuffer(); }); }));
     for (var i = 0; i < NAMES.length; i++) raw[NAMES[i]] = await openFile(dataKey, files[i]);
     for (var j = 0; j < OPTIONAL.length; j++) {
       try {
-        var resp = await fetch('data/' + OPTIONAL[j] + '.enc?v=' + m.version, { cache: 'no-cache' });
+        var resp = await fetch('data/' + pre + OPTIONAL[j] + '.enc?v=' + m.version, { cache: 'no-cache' });
         raw[OPTIONAL[j]] = resp.ok ? await openFile(dataKey, await resp.arrayBuffer()) : null;
       } catch (e) { raw[OPTIONAL[j]] = null; }
+    }
+    if (LIMITED) {
+      params.spend = false;
+      window.PD_LIMITED = true;
+      document.documentElement.classList.add('pd-limited');
     }
     loaded = true;
     window.PD_UPDATED = m.updated;
@@ -103,7 +111,13 @@
     keep(j, true);
   }
   async function keyFromAccount() {
-    var r = await fetch('https://firestore.googleapis.com/v1/projects/' + A.projectId + '/databases/(default)/documents/access/key', { headers: { Authorization: 'Bearer ' + session.idToken } });
+    var base = 'https://firestore.googleapis.com/v1/projects/' + A.projectId + '/databases/(default)/documents/access/';
+    var r = await fetch(base + 'key', { headers: { Authorization: 'Bearer ' + session.idToken } });
+    LIMITED = false;
+    if (r.status === 403 || r.status === 401) {
+      r = await fetch(base + 'limited', { headers: { Authorization: 'Bearer ' + session.idToken } });
+      LIMITED = r.ok;
+    }
     if (r.status === 403 || r.status === 401) { var e = new Error('NOT_ALLOWED'); e.code = 'NOT_ALLOWED'; throw e; }
     if (!r.ok) throw new Error('KEY_UNAVAILABLE');
     var j = await r.json();

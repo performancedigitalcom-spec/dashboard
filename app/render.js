@@ -413,7 +413,7 @@
   function fillTable(tbody, rows, cols, showClient) {
     const table = tbody.closest('table');
     tbody.replaceChildren();
-    const SP = ['spend', 'cpc', 'cpm'];
+    const SP = ['spend', 'cpc', 'cpm', 'cpa'];
     const ths = [...table.querySelectorAll('th')];
     table.querySelectorAll('th').forEach((th, i) => th.classList.toggle('sp', SP.includes(cols[i])));
     if (!rows.length) {

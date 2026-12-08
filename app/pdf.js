@@ -777,7 +777,7 @@
 
     const fresh = () => doc.ensure(560); // start a new page only when less than about a third of the page is left
     if (all) {
-      if (on('pacing')) pacingBlock(doc, v, window.PD.extra);
+      if (on('pacing') && !window.PD_LIMITED) pacingBlock(doc, v, window.PD.extra);
       const ex = window.PD.extra || {};
       if (on('audience') || on('video')) audVidBlock(doc, { ...ex, aud: on('audience') ? ex.aud : null, vid: on('video') ? ex.vid : null }, colors);
     }
@@ -1092,7 +1092,7 @@
     const has = (p) => { const r = v.tot.get(`${v.period.period}|${v.st.client}|${p}`); return r && (r.imp || r.spend); };
     const groups = [
       ['Overview', [['summary', 'Headline numbers, story and highlights'], ex.story && ['improvebox', '“Things to improve” box (internal)'], ['daily', 'Daily delivery charts'], ['mix', 'Channel mix'],
-        ex.pacing && ex.pacing.length && ['pacing', 'Pacing this month'], ex.aud && ['audience', 'Who saw the ads'], ex.vid && ['video', 'Video completion']]],
+        !window.PD_LIMITED && ex.pacing && ex.pacing.length && ['pacing', 'Pacing this month'], ex.aud && ['audience', 'Who saw the ads'], ex.vid && ['video', 'Video completion']]],
       ['Platforms', [has('Meta') && ['meta', 'Meta (campaigns, creatives, pixel)'], has('Google Ads') && ['google', 'Google Ads'], has('TikTok') && ['tiktok', 'TikTok'], has('TikTok') && ex.tt && ['ttdeep', 'TikTok reach and engagement'],
         has('Programmatic') && ['prog', 'Programmatic campaigns'], ex.perf && Object.values(ex.perf).some((l) => l.length) && ['perf', 'Performance vs. market (positive notes only)']]],
       ['Programmatic tactics', [...(ex.tactics || []).flatMap((t) => [['tac:' + t.tac, `${t.label} creatives`], t.tac === 'CTV' && ex.ctv && ex.ctv.show && ['ctv', 'CTV networks and households']]), !(ex.tactics || []).some((t) => t.tac === 'CTV') && ex.ctv && ex.ctv.show && ['ctv', 'CTV networks and households'], ex.psizes && ex.psizes.length && ['sizes', 'Display and native by ad size']]],

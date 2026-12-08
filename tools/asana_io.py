@@ -36,6 +36,15 @@ def main():
                     assert l['frm'] <= l['to'] and l['amt'] >= 0, (c['client'], o['name'], l)
         iv = secrets.token_bytes(12)
         open(PATH, 'wb').write(iv + key().encrypt(iv, gzip.compress(json.dumps(obj, separators=(',', ':')).encode(), 9), None))
+        # limited ("no investment") copy for sales logins: budgets and order notes removed
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('bs', os.path.join(HERE, 'build_site.py'))
+        bs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bs)
+        lk = AESGCM(bs.limited_key(base64.b64decode(os.environ['PD_DATA_KEY'].strip())))
+        iv = secrets.token_bytes(12)
+        open(os.path.join(os.path.dirname(PATH), 'lim_asana.enc'), 'wb').write(
+            iv + lk.encrypt(iv, gzip.compress(json.dumps(bs.strip_money('asana', obj), separators=(',', ':')).encode(), 9), None))
     else:
         sys.exit('get|put')
     print('ok')

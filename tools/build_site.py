@@ -22,6 +22,26 @@ from cryptography.hazmat.primitives import hashes
 
 NAMES = ['campaigns', 'meta_daily', 'google_daily', 'tiktok_daily', 'programmatic_daily', 'ga4_daily', 'monthly', 'ads_monthly', 'meta_pixels']
 OPTIONAL = ['asana']  # written when present in the data folder; left untouched otherwise
+
+# "No investment" copy for limited logins (e.g. sales): same data with every dollar figure removed, encrypted with a key
+# derived from the data key, so the GitHub jobs need no extra secret and the limited key cannot open the full data.
+MONEY = {'spend', 'cost'}
+
+
+def limited_key(key):
+    import hmac, hashlib
+    return hmac.new(key, b'pd-limited-v1', hashlib.sha256).digest()
+
+
+def strip_money(name, obj):
+    if name == 'asana':
+        out = dict(obj)
+        out['clients'] = [dict(c, orders=[{k: v for k, v in o.items() if k not in ('lines', 'note')} | {'lines': []} for o in c.get('orders', [])])
+                          for c in obj.get('clients', [])]
+        return out
+    if isinstance(obj, list):
+        return [{k: (0 if k in MONEY else v) for k, v in r.items()} if isinstance(r, dict) else r for r in obj]
+    return obj
 ITER = 210000
 
 TOKENS = """
@@ -102,6 +122,15 @@ def encrypt_all(data_dir, out_dir, key_b64, password=None):
         if os.path.exists(f):
             put(n, json.load(open(f)))
     put('check', {'ok': True})
+    # limited ("no investment") copy
+    laes = AESGCM(limited_key(key))
+    def lput(name, obj):
+        iv = secrets.token_bytes(12)
+        blob = gzip.compress(json.dumps(strip_money(name, obj), separators=(',', ':')).encode(), 9)
+        open(os.path.join(out_dir, 'lim_' + name + '.enc'), 'wb').write(iv + laes.encrypt(iv, blob, None))
+    for n in NAMES + [x for x in OPTIONAL if os.path.exists(os.path.join(data_dir, x + '.json'))]:
+        lput(n, json.load(open(os.path.join(data_dir, n + '.json'))))
+    lput('check', {'ok': True})
     now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     json.dump({'salt': base64.b64encode(salt).decode(), 'iterations': ITER, 'wrapped': wrapped, 'version': now.replace(':', ''), 'updated': now, 'latest': latest},
               open(os.path.join(out_dir, 'meta.json'), 'w'))

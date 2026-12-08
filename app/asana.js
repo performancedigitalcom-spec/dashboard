@@ -137,7 +137,7 @@
     }
 
     box.hidden = false;
-    document.getElementById('budget-card').hidden = !all;
+    document.getElementById('budget-card').hidden = !all || !!window.PD_LIMITED;
     document.getElementById('target-card').hidden = all;
     if (all) drawBudgets(recs, byClient, tac, period, live, inPeriod, st);
     else drawTargeting(byClient.get(st.client), st);
