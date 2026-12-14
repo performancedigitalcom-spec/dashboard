@@ -136,11 +136,46 @@
       selClient.dataset.sig = 'filtered:' + tac; // makes the next draw rebuild the full list
     }
 
+    groupClients(selClient, live, st.client, tac);
+
     box.hidden = false;
     document.getElementById('budget-card').hidden = !all || !!window.PD_LIMITED;
     document.getElementById('target-card').hidden = all;
     if (all) drawBudgets(recs, byClient, tac, period, live, inPeriod, st);
     else drawTargeting(byClient.get(st.client), st);
+  }
+
+  // ---------- client menu: live clients first, then the rest ----------
+  // "Live" = delivered impressions in the last 7 days (any platform), the same rule as the Delivering status.
+  function groupClients(sel, live, current, tac) {
+    if (!sel) return;
+    const lab = new Map([...sel.querySelectorAll('option')].map((o) => [o.value, o.textContent]));
+    const opts = [...lab.keys()];
+    if (!opts.length) return;
+    const isLive = (c) => ((live.get(c + '|' + (tac || '*')) || {}).imp || 0) > 0;
+    const rest = opts.filter((c) => c !== 'All clients');
+    const on = rest.filter(isLive).sort((a, b) => a.localeCompare(b));
+    const off = rest.filter((c) => !isLive(c)).sort((a, b) => a.localeCompare(b));
+    const sig = 'g:' + (tac || '') + ':' + on.join('|') + '#' + off.join('|');
+    if (sel.dataset.grouped === sig && sel.querySelector('optgroup')) { sel.value = current; return; }
+    const mk = (v) => Object.assign(document.createElement('option'), { value: v, textContent: lab.get(v) || v });
+    const kids = [];
+    if (opts.includes('All clients')) kids.push(mk('All clients'));
+    if (on.length) {
+      const g = document.createElement('optgroup');
+      g.label = `Live now — ${tac ? TBY[tac].label + ' ' : ''}delivered in the last 7 days (${on.length})`;
+      g.append(...on.map(mk));
+      kids.push(g);
+    }
+    if (off.length) {
+      const g = document.createElement('optgroup');
+      g.label = `Not delivering${tac ? ' ' + TBY[tac].label : ''} (${off.length})`;
+      g.append(...off.map(mk));
+      kids.push(g);
+    }
+    sel.replaceChildren(...kids);
+    sel.dataset.grouped = sig;
+    sel.value = current;
   }
 
   // ---------- All clients: clients by monthly budget (+ tactic view) ----------
